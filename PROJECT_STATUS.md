@@ -68,3 +68,25 @@ Last updated: 2026-11-29
 4. Test Super Admin, Organisation Head, Organisation Admin and Teacher roles, then test a second organisation with isolated data.
 5. Enable leaked-password protection in Supabase Auth after owner approval.
 6. Add a private feedback/report channel only after its access control and retention policy are defined.
+
+## Daily review — 2026-11-30
+
+### Current verification
+- Latest observed main commit: `885de8ab8d0787afee68943899609445836f6d17` (2026-11-20).
+- Supabase remains `ACTIVE_HEALTHY`. A read-only aggregate query confirms `public.attendance` has 0 rows and 0 organisations with attendance. This does not establish why the earlier attendance snapshot differs. No restore, migration or data mutation was performed.
+- Supabase migration ledger: 26 applied versions. Repository migration folder: 18 files. The previously recorded missing applied SQL, timestamp mismatches and unapplied repository migrations remain unresolved.
+- The default-branch `PROJECT_STATUS.md` still contains employee identifiers and an older attendance snapshot. This PR branch's replacement removes those identifiers; review this privacy correction promptly.
+- PR #9 smoke validation [45877909377](https://github.com/nkrishnakarthik2007-hash/NKKAMS/actions/runs/45877909377) passed. It validates the PR only; it does not deploy Pages.
+- GitHub Pages deployment history in the prior review showed the custom deploy workflow failing on 2026-11-20 while the dynamic Pages build/deploy workflow succeeded. Direct live URL verification is blocked in this environment; current visitor availability remains unverified.
+- The last 24-hour aggregate log query returned no rows with `log_attributes.level` equal to error/fatal/critical. This is a filtered log summary, not a full user-session test.
+- Supabase health advisor: no lints. Security warning: leaked-password protection disabled. Performance findings: 21 unindexed foreign keys, 2 RLS auth-initplan warnings, 5 unused indexes and 17 multiple-permissive-policy warnings.
+
+### Feedback and privacy
+- No private in-app Report a Problem channel exists. Do not route student or employee reports to public GitHub issues. A private support destination and retention/access policy are prerequisites.
+
+### Exact next steps
+1. Reconcile the empty attendance table with trusted backups, exports and migration records. Do not reset or restore by guess.
+2. Recover the exact missing applied migration SQL from trusted history/backup and reconcile the migration ledger before any schema change.
+3. Review PR #9, including the public status-document privacy correction and README migration warning.
+4. Verify Pages after merge, then test Super Admin, Organisation Head, Organisation Admin and Teacher flows plus a second organisation.
+5. Enable leaked-password protection only after owner review.
