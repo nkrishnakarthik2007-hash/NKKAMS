@@ -35,21 +35,31 @@ NKKAMS uses GitHub Pages for its static website and Supabase for authentication,
 - Admin contact details management.
 - Service worker cache versioning and JavaScript syntax validation before deployment.
 
-## Database migrations
+## Original baseline migrations (historical)
 1. 001_nkkams_baseline.sql — core profiles, students, attendance, holidays, contacts and audit tables.
 2. 002_student_lifecycle_and_reset_requests.sql — staff student editing, reset request table, Super Admin contact.
 3. 003_unique_pending_reset_requests.sql — one pending reset request per account.
 4. 004_enforce_attendance_eligibility.sql — server-side student date eligibility and holiday checks.
 5. 005_move_rls_helpers_to_private_schema.sql — move SECURITY DEFINER RLS helpers out of the exposed public schema.
 
-Migrations 002–004 have been applied to the NKKAMS Supabase project. Existing student and attendance rows are not deleted by these migrations.
+These five files describe the original baseline only; they are not the complete current migration inventory. The live Supabase ledger currently contains 26 applied versions, while the repository contains 18 SQL migration files. Some applied multi-organisation migration SQL is missing from the repository, two later filenames do not match their ledger versions, and two repository files are not present in the live ledger. Do not run `supabase db reset`, replay migrations, or restore guessed SQL until this drift is reconciled. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for the current handoff.
 
-## Roles
+## Original single-organisation roles (historical baseline)
 - **Super Admin:** create Admin and Teacher accounts, manage accounts, contacts, reset requests, holidays and students.
 - **Admin:** create Teacher accounts, manage students, attendance, reports and reset requests.
 - **Teacher:** add/edit students, record attendance and view reports. Teachers cannot manage user accounts or holidays.
 
 Permissions are enforced with database RLS and protected Edge Function checks, not only by hiding interface controls.
+
+## Current multi-organisation roles
+
+The application has since moved to organisation-scoped access:
+- **Platform Admin / Super Admin:** global organisation directory, approvals and protected administration.
+- **Organisation Head:** manages their organisation and can create Organisation Admin and Teacher accounts; leadership transfers use a separate acceptance/approval flow.
+- **Organisation Admin:** manages teachers, students, attendance and reports within their own organisation.
+- **Teacher:** works with permitted students and attendance inside the assigned organisation.
+
+The exact permissions are enforced by database RLS and trusted Edge Function checks. The earlier role list above is retained as historical baseline documentation, not the complete current role model.
 
 ## Student lifecycle rules
 - Joining date is required when creating or editing a student.
